@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blinkit</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+        }
+
+        header {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 12px 20px;
+            background: white;
+        }
+
+        header h1 {
+            margin: 0;
+            background: #f8cb46;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        header input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        header button {
+            background: #0c831f;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .hero {
+            background: #f8cb46;
+            padding: 30px 20px;
+        }
+
+        .categories {
+            padding: 15px 20px;
+        }
+
+        .categories button {
+            margin-right: 8px;
+            padding: 8px 14px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .categories button.active {
+            background: #0c831f;
+            color: white;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            padding: 0 20px 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .emoji {
+            font-size: 50px;
+        }
+
+        .add-btn {
+            background: white;
+            color: #0c831f;
+            border: 1px solid #0c831f;
+            padding: 6px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .stepper button {
+            background: #0c831f;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .stepper span {
+            margin: 0 8px;
+            font-weight: bold;
+        }
+
+        .cart {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 320px;
+            height: 100%;
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: -3px 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .order-btn {
+            background: #0c831f;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .order-btn:disabled {
+            opacity: 0.6;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="root"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+
+    <script>
+        
+        const allProducts = [
+  { id: 1, name: 'Banana', price: 39, category: 'Fruits', emoji: '🍌' },
+  { id: 2, name: 'Apple', price: 129, category: 'Fruits', emoji: '🍎' },
+  { id: 3, name: 'Tomato', price: 24, category: 'Fruits', emoji: '🍅' },
+  { id: 4, name: 'Milk', price: 29, category: 'Dairy', emoji: '🥛' },
+  { id: 5, name: 'Eggs', price: 54, category: 'Dairy', emoji: '🥚' },
+  { id: 6, name: 'Cheese', price: 89, category: 'Dairy', emoji: '🧀' },
+  { id: 7, name: 'Chips', price: 20, category: 'Snacks', emoji: '🥔' },
+  { id: 8, name: 'Popcorn', price: 45, category: 'Snacks', emoji: '🍿' },
+  { id: 9, name: 'Cookies', price: 35, category: 'Snacks', emoji: '🍪' },
+  { id: 10, name: 'Cola', price: 40, category: 'Drinks', emoji: '🥤' },
+  { id: 11, name: 'Juice', price: 99, category: 'Drinks', emoji: '🍊' },
+  { id: 12, name: 'Tea', price: 115, category: 'Drinks', emoji: '☕' },
+  { id: 13, name: 'Mango', price: 79, category: 'Fruits', emoji: '🥭' },
+  { id: 14, name: 'Strawberry', price: 99, category: 'Fruits', emoji: '🍓' },
+  { id: 15, name: 'Curd', price: 45, category: 'Dairy', emoji: '🥣' },
+  { id: 16, name: 'Ice Cream', price: 60, category: 'Dairy', emoji: '🍦' },
+  { id: 17, name: 'Nachos', price: 50, category: 'Snacks', emoji: '🌮' },
+  { id: 18, name: 'Lemonade', price: 30, category: 'Drinks', emoji: '🍋' }
+];
+        const categoryList = ['All', 'Fruits', 'Dairy', 'Snacks', 'Drinks'];
+
+        const state = {
+            products: [],
+            loading: true,
+            search: '',
+            category: 'All',
+            cart: {}, 
+            showCart: false,
+            ordering: false,
+            toast: ''
+        };
+
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+        async function getProducts() {
+            await wait(500); // pretend the server is slow
+            return allProducts;
+        }
+
+        async function placeOrder() {
+            await wait(1000);
+            return 'Order placed! Arriving in 10 minutes.';
+        }
+
+        function getFiltered() {
+            return state.products.filter(p => {
+                const okCategory = state.category === 'All' || p.category === state.category;
+                const okSearch = p.name.toLowerCase().includes(state.search.toLowerCase());
+                return okCategory && okSearch;
+            });
+        }
+
+        function getCartItems() {
+            return Object.keys(state.cart).map(id => ({
+                product: allProducts.find(p => p.id == id),
+                qty: state.cart[id]
+            }));
+        }
+
+        async function loadProducts() {
+            state.loading = true;
+            render();
+            state.products = await getProducts();
+            state.loading = false;
+            render();
+        }
+
+        function addToCart(id) {
+            state.cart[id] = (state.cart[id] || 0) + 1;
+            render();
+        }
+
+        function removeFromCart(id) {
+            state.cart[id] = state.cart[id] - 1;
+            if (state.cart[id] <= 0) delete state.cart[id];
+            render();
+        }
+
+        function setCategory(name) {
+            state.category = name;
+            render();
+        }
+
+        function setSearch(event) {
+            state.search = event.target.value;
+            render();
+        }
+
+        function openCart() {
+            state.showCart = true;
+            render();
+        }
+
+        function closeCart() {
+            state.showCart = false;
+            render();
+        }
+
+        let toastTimer;
+
+        function showToast(message) {
+            state.toast = message;
+            render();
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                state.toast = '';
+                render();
+            }, 3000);
+        }
+
+        async function handleOrder() {
+            if (getCartItems().length === 0) {
+                showToast('Add something to your cart first.');
+                return;
+            }
+            state.ordering = true;
+            render();
+            const message = await placeOrder();
+            state.ordering = false;
+            state.cart = {};
+            state.showCart = false;
+            render();
+            showToast(message);
+        }
+
+        function getEta() {
+            const time = new Date(Date.now() + 10 * 60000);
+            return time.toLocaleTimeString([], {
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        }
+
+
+
+        const html = htm.bind(React.createElement);
+
+        function Header({
+            search,
+            count,
+            onSearch,
+            onCart
+        }) {
+            return html`
+        <header>
+          <h1>blinkit</h1>
+          <input type="text" placeholder="Search products..." value=${search} onChange=${onSearch} />
+          <button onClick=${onCart}>🛒 Cart (${count})</button>
+        </header>
+      `;
+        }
+
+        function Hero({
+            eta
+        }) {
+            return html`
+        <div className="hero">
+          <h2>Groceries at your door by ${eta}</h2>
+        </div>
+      `;
+        }
+
+        function Categories({
+            list,
+            selected,
+            onSelect
+        }) {
+            return html`
+        <div className="categories">
+          ${list.map(name => html`
+            <button key=${name} className=${name === selected ? 'active' : ''} onClick=${() => onSelect(name)}>
+              ${name}
+            </button>
+          `)}
+        </div>
+      `;
+        }
+
+        function ProductCard({
+            product,
+            qty,
+            onAdd,
+            onRemove
+        }) {
+            return html`
+        <div className="card">
+          <div className="emoji">${product.emoji}</div>
+          <h3>${product.name}</h3>
+          <p>₹${product.price}</p>
+          ${qty === 0
+            ? html`<button className="add-btn" onClick=${() => onAdd(product.id)}>Add</button>`
+            : html`<div className="stepper">
+                <button onClick=${() => onRemove(product.id)}>−</button>
+                <span>${qty}</span>
+                <button onClick=${() => onAdd(product.id)}>+</button>
+              </div>`}
+        </div>
+      `;
+        }
+
+        function CartItem({
+            item,
+            onAdd,
+            onRemove
+        }) {
+            return html`
+        <div className="cart-item">
+          <span>${item.product.emoji} ${item.product.name} x ${item.qty}</span>
+          <span className="stepper">
+            ₹${item.product.price * item.qty}
+            <button onClick=${() => onRemove(item.product.id)}>−</button>
+            <button onClick=${() => onAdd(item.product.id)}>+</button>
+          </span>
+        </div>
+      `;
+        }
+
+        function Cart({
+            items,
+            total,
+            ordering,
+            onAdd,
+            onRemove,
+            onOrder,
+            onClose
+        }) {
+            return html`
+        <div className="cart">
+          <h2>My Cart</h2>
+          ${items.length === 0 && html`<p>Your cart is empty.</p>`}
+          ${items.map(item => html`
+            <${CartItem} key=${item.product.id} item=${item} onAdd=${onAdd} onRemove=${onRemove} />
+          `)}
+          <h3>Total: ₹${total}</h3>
+          <button className="order-btn" disabled=${ordering} onClick=${onOrder}>
+            ${ordering ? 'Placing order...' : 'Place Order'}
+          </button>
+          <button onClick=${onClose}>Close</button>
+        </div>
+      `;
+        }
+
+        function Toast({
+            message
+        }) {
+            return html`<div className=${message ? 'toast show' : 'toast'}>${message}</div>`;
+        }
+
+        function App({
+            state,
+            filtered,
+            items,
+            count,
+            total,
+            eta
+        }) {
+            return html`
+        <div>
+          <${Header} search=${state.search} count=${count} onSearch=${setSearch} onCart=${openCart} />
+          <${Hero} eta=${eta} />
+          <${Categories} list=${categoryList} selected=${state.category} onSelect=${setCategory} />
+
+          <div className="products">
+            ${state.loading && html`<p>Loading...</p>`}
+            ${!state.loading && filtered.length === 0 && html`<p>No products found.</p>`}
+            ${filtered.map(p => html`
+              <${ProductCard}
+                key=${p.id}
+                product=${p}
+                qty=${state.cart[p.id] || 0}
+                onAdd=${addToCart}
+                onRemove=${removeFromCart}
+              />
+            `)}
+          </div>
+
+          ${state.showCart && html`
+            <${Cart}
+              items=${items}
+              total=${total}
+              ordering=${state.ordering}
+              onAdd=${addToCart}
+              onRemove=${removeFromCart}
+              onOrder=${handleOrder}
+              onClose=${closeCart}
+            />
+          `}
+
+          <${Toast} message=${state.toast} />
+        </div>
+      `;
+        }
+
+
+        
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+
+        function render() {
+            const items = getCartItems();
+            root.render(html`
+        <${App}
+          state=${state}
+          filtered=${getFiltered()}
+          items=${items}
+          count=${items.reduce((sum, i) => sum + i.qty, 0)}
+          total=${items.reduce((sum, i) => sum + i.product.price * i.qty, 0)}
+          eta=${getEta()}
+        />
+      `);
+        }
+
+        setInterval(render, 30000); 
+        loadProducts(); 
+    </script>
+
+</body>
+
+</html>
